@@ -115,6 +115,13 @@
     /* Beliefs stack on mobile: no divider lines, every entry flush left. */
     .beliefs{border-top:0 !important;row-gap:36px}
     .vision{font-size:clamp(38px,11vw,72px) !important}
+    /* Flyer rail swipes sideways; the viewer stacks flyer over details. */
+    .flyer-rail{grid-auto-columns:78% !important}
+    .rail-nav,.fv-arrow{display:none !important}
+    .fv-body{flex-direction:column !important;justify-content:flex-start !important;overflow-y:auto;gap:18px !important}
+    .fv-img{max-width:100% !important;max-height:62vh !important}
+    .fv-info{width:100% !important}
+    .fv-mnav{display:flex !important}
     .mission-s{font-size:clamp(30px,8.6vw,56px) !important;line-height:1 !important}
     .beliefs>div{padding:0 !important;border:0 !important}
     .g2{grid-template-columns:1fr !important;gap:0 !important}
@@ -374,6 +381,40 @@
       </div>
     </div>
 
+    <!-- coming up: event flyers (set in the script's DATED / WEEKLY lists) -->
+    <sc-if value="{{ hasFlyers }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-bottom:40px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">
+          <span style="font-family:'Space Mono',monospace;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#E0531E;white-space:nowrap">[ Coming Up ]</span>
+          <span style="flex:1;height:2px;background:#1A1613"></span>
+          <div class="rail-nav" style="display:flex;gap:8px">
+            <button onClick="{{ railPrev }}" aria-label="Scroll flyers back" style="all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;border:2px solid #1A1613;font-family:'Anton';font-size:20px" style-hover="background:#E0531E;color:#ECE3D0;border-color:#E0531E">‹</button>
+            <button onClick="{{ railNext }}" aria-label="Scroll flyers forward" style="all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;border:2px solid #1A1613;font-family:'Anton';font-size:20px" style-hover="background:#E0531E;color:#ECE3D0;border-color:#E0531E">›</button>
+          </div>
+        </div>
+        <div class="flyer-rail" style="display:grid;grid-auto-flow:column;grid-auto-columns:clamp(250px,23vw,320px);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:12px">
+          <sc-for list="{{ flyers }}" as="f" hint-placeholder-count="4">
+            <article style="scroll-snap-align:start;border:2px solid #1A1613;background:#ECE3D0;display:flex;flex-direction:column;min-width:0">
+              <button onClick="{{ f.open }}" aria-label="View the {{ f.title }} flyer" style="all:unset;cursor:zoom-in;display:block;position:relative;aspect-ratio:4/5;overflow:hidden;background:#1A1613;border-bottom:2px solid #1A1613">
+                <img src="{{ f.flyer }}" alt="" aria-hidden="true" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.2)">
+                <img src="{{ f.flyer }}" alt="{{ f.title }} flyer" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+                <span style="position:absolute;top:0;left:0;background:{{ f.color }};color:#ECE3D0;padding:8px 11px 7px;text-align:center;font-family:'Anton';text-transform:uppercase;line-height:.9;border-right:2px solid #1A1613;border-bottom:2px solid #1A1613">
+                  <span style="display:block;font-size:13px;letter-spacing:1px">{{ f.badgeTop }}</span>
+                  <span style="display:block;font-size:28px">{{ f.badgeBot }}</span>
+                </span>
+              </button>
+              <div style="padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1">
+                <div style="font-family:'Space Mono',monospace;font-size:10.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:{{ f.color }}">{{ f.when }}</div>
+                <div style="font-family:'Anton';font-size:23px;line-height:1;text-transform:uppercase">{{ f.title }}</div>
+                <div style="font-size:14px;line-height:1.45;color:#3A332B">{{ f.tag }}</div>
+                <button onClick="{{ f.toCal }}" style="all:unset;cursor:pointer;margin-top:auto;padding-top:12px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase" style-hover="color:#E0531E">See on calendar →</button>
+              </div>
+            </article>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
     <div class="cal2" style="display:grid;grid-template-columns:1.5fr 1fr;gap:0;border:2px solid #1A1613">
       <!-- calendar -->
       <div style="padding:26px 28px;border-right:2px solid #1A1613">
@@ -428,6 +469,11 @@
                 </div>
                 <sc-if value="{{ e.hasLink }}" hint-placeholder-val="{{ false }}">
                   <div style="align-self:center;flex-shrink:0;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:{{ e.barColor }}">Details&nbsp;↗</div>
+                </sc-if>
+                <sc-if value="{{ e.hasFlyer }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ e.openFlyer }}" aria-label="View the {{ e.title }} flyer" style="all:unset;cursor:zoom-in;align-self:center;flex-shrink:0;width:52px;height:66px;overflow:hidden;border:2px solid #3A332B;background:#0F0C0A" style-hover="border-color:#E8B04B">
+                    <img src="{{ e.flyer }}" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover">
+                  </button>
                 </sc-if>
               </div>
             </sc-for>
@@ -591,6 +637,43 @@
   </div>
 </sc-if>
 
+<!-- ============ FLYER VIEWER ============ -->
+<sc-if value="{{ fv.open }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ fv.close }}" style="position:fixed;inset:0;z-index:10000;background:rgba(16,12,18,.985);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;flex-direction:column;padding:22px 26px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;color:#ECE3D0;flex-shrink:0">
+      <span style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#E8B04B">Event Flyer</span>
+      <div style="display:flex;align-items:center;gap:18px">
+        <span style="font-family:'Space Mono',monospace;font-size:12px;letter-spacing:2px;color:#9A8E7C">{{ fv.counter }}</span>
+        <button onClick="{{ fv.close }}" aria-label="Close flyer" style="all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border:2px solid #ECE3D0;font-family:'Anton';font-size:20px;color:#ECE3D0" style-hover="background:#E0531E;border-color:#E0531E">✕</button>
+      </div>
+    </div>
+    <div class="fv-body" onClick="{{ stop }}" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:32px;padding:18px 0 4px">
+      <button class="fv-arrow" onClick="{{ fv.prev }}" aria-label="Previous flyer" style="all:unset;cursor:pointer;flex-shrink:0;width:52px;height:52px;display:grid;place-items:center;border:2px solid #ECE3D0;color:#ECE3D0;font-family:'Anton';font-size:24px" style-hover="background:#E0531E;border-color:#E0531E">‹</button>
+      <img class="fv-img" loading="lazy" src="{{ fv.flyer }}" alt="{{ fv.title }} flyer" style="display:block;min-width:0;max-width:min(58vw,920px);max-height:100%;object-fit:contain;border:3px solid #ECE3D0;background:#1A1613">
+      <div class="fv-info" style="width:330px;flex-shrink:0;color:#ECE3D0">
+        <div style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:{{ fv.color }}">{{ fv.kindLabel }}</div>
+        <div style="font-family:'Anton';font-size:clamp(32px,3.2vw,46px);line-height:.92;text-transform:uppercase;margin:10px 0 16px">{{ fv.title }}</div>
+        <div style="font-size:15px;line-height:1.5;color:#C9BFAD;margin-bottom:18px">{{ fv.tag }}</div>
+        <div style="border-top:2px solid #3A332B;font-size:14.5px;line-height:1.45">
+          <div style="display:flex;gap:14px;padding:11px 0;border-bottom:2px solid #3A332B"><span style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9A8E7C;width:54px;flex-shrink:0;padding-top:3px">When</span><span>{{ fv.dateLong }}<br>{{ fv.time }}</span></div>
+          <div style="display:flex;gap:14px;padding:11px 0;border-bottom:2px solid #3A332B"><span style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9A8E7C;width:54px;flex-shrink:0;padding-top:3px">Where</span><span>{{ fv.place }}</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin:16px 0 22px">
+          <sc-for list="{{ fv.details }}" as="d" hint-placeholder-count="2">
+            <div style="display:flex;gap:10px;font-size:14px;line-height:1.45;color:#C9BFAD"><span style="color:#E8B04B">✦</span><span>{{ d.text }}</span></div>
+          </sc-for>
+        </div>
+        <button onClick="{{ fv.toCal }}" style="all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;background:#E0531E;color:#ECE3D0;font-family:'Anton';font-size:15px;letter-spacing:1px;padding:14px 18px" style-hover="background:#6B2E91">SEE ON CALENDAR <span>→</span></button>
+        <div class="fv-mnav" style="display:none;gap:10px;margin-top:12px">
+          <button onClick="{{ fv.prev }}" style="all:unset;cursor:pointer;flex:1;text-align:center;padding:11px 0;border:2px solid #ECE3D0;font-family:'Anton';font-size:14px;letter-spacing:1px">‹ PREV</button>
+          <button onClick="{{ fv.next }}" style="all:unset;cursor:pointer;flex:1;text-align:center;padding:11px 0;border:2px solid #ECE3D0;font-family:'Anton';font-size:14px;letter-spacing:1px">NEXT ›</button>
+        </div>
+      </div>
+      <button class="fv-arrow" onClick="{{ fv.next }}" aria-label="Next flyer" style="all:unset;cursor:pointer;flex-shrink:0;width:52px;height:52px;display:grid;place-items:center;border:2px solid #ECE3D0;color:#ECE3D0;font-family:'Anton';font-size:24px" style-hover="background:#E0531E;border-color:#E0531E">›</button>
+    </div>
+  </div>
+</sc-if>
+
 <!-- ============ WELCOME MODAL ============ -->
 <sc-if value="{{ welcome }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ dismissWelcome }}" style="position:fixed;inset:0;z-index:10500;background:rgba(16,12,18,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px;animation:backdropIn .4s ease">
@@ -633,7 +716,7 @@ class Component extends DCLogic {
     loading: true, loaderFade: false, welcome: false, open: false, i: 0, menu: false,
     calYear: new Date().getFullYear(), calMonth: new Date().getMonth(),
     selKey: ((d) => d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate())(new Date()),
-    events: {}, feedOk: false,
+    events: {}, feedOk: false, fvSrc: null,
     // contact / subscribe form
     fFirst: '', fLast: '', fEmail: '', fReason: "I'm new — planning a visit",
     fMessage: '', fCompany: '', fStatus: '', fStatusColor: '#9A8E7C',
@@ -648,12 +731,48 @@ class Component extends DCLogic {
   // some of them and stops repeating its recurring events after a year.
   // Keyed by day of week (0 = Sunday). `match` finds the feed's copy of the same
   // service; `replace` swaps the feed's wording for ours (its link is kept).
+  // A service with a `flyer` also gets a card in the "Coming Up" rail.
   WEEKLY = {
-    0: [{ time: '10:00 AM', title: 'Morning Worship Service', kind: 'worship', match: /worship/i }],
+    0: [
+      { time: '8:45 AM – 9:45 AM', title: 'DEVELOP — Christian Education', kind: 'study', match: /develop/i, replace: true,
+        min: 'Christian education for all generations', flyer: 'assets/flyers/develop.jpg',
+        tag: 'Teaching Kingdom principles. Building Kingdom people. Christian education for all generations.',
+        place: 'Greater Emmanuel · 3915 Kelley St, Houston',
+        details: ['Rooted in the Word. Built for purpose. Impacting generations.'] },
+      { time: '10:00 AM', title: 'Morning Worship Service', kind: 'worship', match: /worship/i },
+    ],
     1: [{ time: 'Weekly', title: 'Family Night', kind: 'special', match: /family night/i, replace: true }],
-    2: [{ time: '7:00 PM', title: 'Made Alive Biblical Teaching', kind: 'study', match: /made alive/i, replace: true }],
+    2: [{ time: '7:00 PM', title: 'Made Alive Biblical Teaching', kind: 'study', match: /made alive/i, replace: true,
+          min: 'Facebook Live · in person every 1st Tuesday', flyer: 'assets/flyers/made-alive-bible-study.webp',
+          tag: 'Bible teaching every Tuesday night with Dr. Titus B. Stewart.',
+          place: 'Facebook Live · in person at 3915 Kelley St on the 1st Tuesday of the month',
+          details: ['Join online from anywhere, or in person every 1st Tuesday.'] }],
     3: [{ time: '7:00 PM', title: 'Music & Sacred Arts Rehearsals', kind: 'special', match: /rehears|sacred arts/i, replace: true }],
   };
+
+  // One-off events from the church's flyers, set here by hand. Each shows on its
+  // day (replacing the feed's copy if `match` finds one) and in the "Coming Up"
+  // rail until it has passed. `replaces` drops another entry that day.
+  DATED = [
+    { date: '2026-12-08', time: '7:00 PM', title: 'Vision Night: Manifest', kind: 'special', match: /vision night|manifest/i,
+      flyer: 'assets/flyers/vision-night-manifest-2026.webp', tag: 'From vision to reality.',
+      place: 'Greater Emmanuel · 3915 Kelley St, Houston',
+      details: ['With Dr. Titus B. Stewart, Senior Pastor', '“Write the vision, and make it plain.” — Habakkuk 2:2'] },
+    { date: '2026-12-12', time: '8:00 AM', title: 'WWP Prayer Breakfast', kind: 'special', match: /prayer breakfast|ladies in belts/i,
+      flyer: 'assets/flyers/wwp-prayer-breakfast-2026.webp', tag: 'Women with Purpose presents “Ladies in Belts.” Pray · Connect · Empower.',
+      place: 'Gibson-Stewart Fellowship Hall · 3915 Kelley St, Houston',
+      details: ['Keynote speaker: Dr. Annie Oliver',
+        'Prayer leads: Dr. Tamesha Bullock (The Belt of Strength), Elder Brigitte Finnell (The Belt of Power), Evang. Janell Williams (The Belt of Wealth)',
+        'Cost: $30'] },
+    { date: '2026-12-13', time: '6:30 PM', title: 'Cantata Xperience 2026', kind: 'special', match: /cantata/i,
+      flyer: 'assets/flyers/cantata-xperience-2026.webp', tag: 'A night of music and worship at Greater Emmanuel.',
+      place: 'Greater Emmanuel · 3915 Kelley St, Houston', details: [] },
+    { date: '2027-02-14', time: '10:00 AM', title: '27th Pastoral Anniversary', kind: 'special', match: /pastoral anniversary/i,
+      replaces: /morning worship/i,
+      flyer: 'assets/flyers/pastoral-anniversary-27.webp', tag: 'A celebration of the hearts of our leaders, Dr. Titus & Lady Tammy Stewart.',
+      place: 'Greater Emmanuel · 3915 Kelley St, Houston',
+      details: ['Guest speaker: Bishop C. Shawn Tyson, Mount Calvary Pentecostal Church, Youngstown, OH'] },
+  ];
   special() {
     return this.state.events || {};
   }
@@ -668,10 +787,18 @@ class Component extends DCLogic {
   eventsFor(y, m, d) {
     const evs = this.state.feedOk ? (this.special()[y + '-' + m + '-' + d] || []).slice() : [];
     for (const w of this.WEEKLY[new Date(y, m, d).getDay()] || []) {
-      const mine = { time: w.time, title: w.title, min: '', kind: w.kind, link: '' };
+      const mine = { time: w.time, title: w.title, min: w.min || '', kind: w.kind, link: '', flyer: w.flyer || '' };
       const i = evs.findIndex(e => w.match.test(e.title));
       if (i < 0) evs.push(mine);
-      else if (w.replace) evs[i] = { ...mine, min: evs[i].min, link: evs[i].link };
+      else if (w.replace) evs[i] = { ...mine, min: w.min || evs[i].min, link: evs[i].link };
+    }
+    const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    for (const f of this.DATED) {
+      if (f.date !== iso) continue;
+      if (f.replaces) { const r = evs.findIndex(e => f.replaces.test(e.title)); if (r >= 0) evs.splice(r, 1); }
+      const mine = { time: f.time, title: f.title, min: f.tag, kind: f.kind, link: '', flyer: f.flyer };
+      const i = evs.findIndex(e => f.match.test(e.title));
+      if (i < 0) evs.push(mine); else evs[i] = { ...mine, link: evs[i].link };
     }
     return evs.sort((a, b) => this.timeMins(a.time) - this.timeMins(b.time));
   }
@@ -789,6 +916,75 @@ class Component extends DCLogic {
     };
   }
 
+  // Every flyer (dated and weekly) as one card shape. `rail` keeps only those
+  // still ahead, dated events first.
+  allFlyers() {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const out = [];
+    for (const f of this.DATED) {
+      const [Y, M, D] = f.date.split('-').map(Number);
+      const dt = new Date(Y, M - 1, D);
+      out.push({ ...f, dt, upcoming: dt >= today, weekly: false,
+        badgeTop: this.MONTHS[M - 1].slice(0, 3), badgeBot: String(D),
+        when: this.DOW[dt.getDay()] + ' · ' + f.time,
+        dateLong: this.DOW[dt.getDay()] + ', ' + this.MONTHS[M - 1] + ' ' + D + ', ' + Y });
+    }
+    out.sort((a, b) => a.dt - b.dt);
+    for (const [dow, list] of Object.entries(this.WEEKLY)) {
+      for (const w of list) {
+        if (!w.flyer) continue;
+        const dt = new Date(today); dt.setDate(dt.getDate() + ((+dow - dt.getDay() + 7) % 7));
+        const day = this.DOW[+dow];
+        out.push({ ...w, dt, upcoming: true, weekly: true,
+          badgeTop: 'Every', badgeBot: day.slice(0, 3),
+          when: 'Every ' + day + ' · ' + w.time.split(' – ')[0], dateLong: 'Every ' + day });
+      }
+    }
+    return out.map(f => ({ ...f, color: this.kindColor(f.kind) }));
+  }
+  rail() { return this.allFlyers().filter(f => f.upcoming); }
+
+  // Open (src) or close (null) the flyer viewer; the page behind stops scrolling while it's open.
+  openFlyer(src) {
+    document.documentElement.style.overflow = src ? 'hidden' : '';
+    this.setState({ fvSrc: src });
+  }
+  stepFlyer(dir) {
+    const r = this.rail();
+    if (!r.length) return;
+    const i = r.findIndex(f => f.flyer === this.state.fvSrc);
+    this.setState({ fvSrc: r[i < 0 ? 0 : (i + dir + r.length) % r.length].flyer });
+  }
+  showOnCalendar(f) {
+    const dt = f.dt;
+    this.openFlyer(null);
+    this.setState({ calYear: dt.getFullYear(), calMonth: dt.getMonth(),
+      selKey: dt.getFullYear() + '-' + dt.getMonth() + '-' + dt.getDate() });
+    const cal = document.querySelector('.cal2');
+    if (cal) cal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  railStep(dir) {
+    const el = document.querySelector('.flyer-rail');
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+  }
+
+  flyerViewer() {
+    const r = this.rail();
+    const f = this.allFlyers().find(x => x.flyer === this.state.fvSrc);
+    if (!f) return { open: false };
+    const i = r.findIndex(x => x.flyer === f.flyer);
+    return {
+      open: true, flyer: f.flyer, title: f.title, tag: f.tag, time: f.time, place: f.place || '',
+      dateLong: f.dateLong, color: f.color, kindLabel: this.kindLabel(f.kind),
+      details: (f.details || []).map(text => ({ text })),
+      counter: i >= 0 ? (i + 1) + ' / ' + r.length : '',
+      close: () => this.openFlyer(null),
+      prev: () => this.stepFlyer(-1),
+      next: () => this.stepFlyer(1),
+      toCal: () => this.showOnCalendar(f),
+    };
+  }
+
   calData() {
     const label = this.MONTHS[this.state.calMonth] + ' ' + this.state.calYear;
     let selLabel = 'Pick a Date', selEvents = [], msg = 'Tap any highlighted day to see the gatherings planned.';
@@ -802,6 +998,8 @@ class Component extends DCLogic {
         const hasLink = !!e.link;
         return {
           time: e.time, title: e.title, min: e.min, barColor,
+          hasFlyer: !!e.flyer, flyer: e.flyer || '',
+          openFlyer: (ev) => { if (ev) ev.stopPropagation(); this.openFlyer(e.flyer); },
           kindLabel: this.kindLabel(e.kind),
           hasLink,
           cursor: hasLink ? 'pointer' : 'default',
@@ -831,6 +1029,12 @@ class Component extends DCLogic {
     this.initMotion();
 
     this._key = (e) => {
+      if (this.state.fvSrc) {
+        if (e.key === 'Escape') this.openFlyer(null);
+        else if (e.key === 'ArrowRight') this.stepFlyer(1);
+        else if (e.key === 'ArrowLeft') this.stepFlyer(-1);
+        return;
+      }
       if (e.key === 'Escape') {
         if (this.state.menu) this.setMenu(false);
         else if (this.state.open) this.setState({ open: false });
@@ -981,6 +1185,11 @@ class Component extends DCLogic {
       openMenu: () => this.setMenu(true),
       closeMenu: () => this.setMenu(false),
       cal: this.calData(),
+      flyers: this.rail().map(f => ({ ...f, open: () => this.openFlyer(f.flyer), toCal: () => this.showOnCalendar(f) })),
+      hasFlyers: this.rail().length > 0,
+      railPrev: () => this.railStep(-1),
+      railNext: () => this.railStep(1),
+      fv: this.flyerViewer(),
       form: this.formData(),
       gallery: items.map((it, idx) => ({ ...it, onClick: () => this.setState({ open: true, i: idx }) })),
       thumbs: items.map((it, idx) => ({

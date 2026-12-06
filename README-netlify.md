@@ -22,7 +22,8 @@ visitor and a notification to the church).
    (e.g. `greateremmanuel.org`).
 2. Create an API key → `RESEND_API_KEY`.
 3. Set `MAIL_FROM` to an address on the verified domain and `OWNER_EMAIL` to
-   wherever the church wants notifications.
+   wherever the church wants notifications. To alert several people, separate
+   the addresses with commas (e.g. `pastor@example.org, office@example.org`).
 
 ## 3. Environment variables
 Locally: copy `.env.example` to `.env` and fill it in (`.env` is gitignored).
