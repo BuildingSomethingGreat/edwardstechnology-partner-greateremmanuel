@@ -96,6 +96,8 @@ exports.handler = async (event) => {
   }
 
   // ---- 2. Emails (best-effort — a save already succeeded) ----
+  // OWNER_EMAIL may list several people, separated by commas.
+  const ownerTo = String(OWNER_EMAIL || '').split(',').map((a) => a.trim()).filter(Boolean);
   try {
     await Promise.all([
       sendEmail({
@@ -103,9 +105,9 @@ exports.handler = async (event) => {
         subject: 'Welcome to Greater Emmanuel ✦',
         html: confirmationHtml({ firstName }),
       }),
-      OWNER_EMAIL &&
+      ownerTo.length > 0 &&
         sendEmail({
-          to: OWNER_EMAIL,
+          to: ownerTo,
           reply_to: email,
           subject: `New message — ${fullName} (${reason})`,
           html: ownerHtml({ fullName, email, reason, message }),
